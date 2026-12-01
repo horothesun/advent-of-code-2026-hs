@@ -2,31 +2,76 @@
 
 module Day01Spec where
 
+import Data.List.NonEmpty (NonEmpty ((:|)))
+import qualified Data.List.NonEmpty as NE
 import Data.Text (Text)
-import qualified Data.Text as T
-import Day01 (day01)
-import FileLoader (getLinesFromFile)
+import Day01 (ContainerId (ContainerId), inputP, parsedInput, part1)
+import FileLoader (getTextFromFile)
 import NeatInterpolation (trimming)
 import Test.Hspec (Spec, describe, it, runIO, shouldBe)
 
 spec :: Spec
 spec = describe "Day 01" $ do
-  bigInput <- runIO $ getLinesFromFile "test/day01_input.txt"
+  bigInput <- runIO $ getTextFromFile "test/day01_input.txt"
 
-  it "load big input from file" $
-    length bigInput `shouldBe` 1
+  it "big input parses correctly" $
+    NE.length <$> (parsedInput bigInput) `shouldBe` Right 1970
 
-  it "day01 returns 'Day 01'" $
-    day01 `shouldBe` "Day 01"
+  it "small input parses correctly" $
+    parsedInput smallInput
+      `shouldBe` Right
+        ( ContainerId 57
+            :| [ ContainerId 57
+               , ContainerId 55
+               , ContainerId 57
+               , ContainerId 76
+               , ContainerId 78
+               , ContainerId 57
+               , ContainerId 45
+               , ContainerId 43
+               , ContainerId 78
+               , ContainerId 43
+               , ContainerId 76
+               , ContainerId 43
+               , ContainerId 78
+               , ContainerId 57
+               , ContainerId 45
+               , ContainerId 57
+               , ContainerId 76
+               , ContainerId 43
+               , ContainerId 43
+               , ContainerId 76
+               ]
+        )
 
-smallInput :: [Text]
+  it "part 1 solution on small input is 186276" $
+    part1 smallInput `shouldBe` Right 186276
+
+  it "part 1 solution on big input is 51261734" $
+    part1 bigInput `shouldBe` Right 51261734
+
+smallInput :: Text
 smallInput =
-  T.splitOn
-    "\n"
-    [trimming|
-      1000
-      2000
-      3000
-
-      4000
-      |]
+  [trimming|
+    57
+    57
+    55
+    57
+    76
+    78
+    57
+    45
+    43
+    78
+    43
+    76
+    43
+    78
+    57
+    45
+    57
+    76
+    43
+    43
+    76
+    |]

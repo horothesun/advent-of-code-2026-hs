@@ -1,8 +1,11 @@
 module FileLoader where
 
-import qualified Data.Text as T
-import qualified Data.Text.IO as T
-import Data.Functor
+import Data.Functor ((<&>))
+import Data.Text (Text, splitOn)
+import qualified Data.Text.IO as TIO
 
-getLinesFromFile :: FilePath -> IO [T.Text]
-getLinesFromFile filepath = T.readFile filepath <&> T.splitOn "\n"
+getTextFromFile :: FilePath -> IO Text
+getTextFromFile filepath = TIO.readFile filepath
+
+getLinesFromFile :: FilePath -> IO [Text]
+getLinesFromFile filepath = TIO.readFile filepath <&> splitOn "\n"
