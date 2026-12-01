@@ -5,7 +5,7 @@ module Day01Spec where
 import Data.List.NonEmpty (NonEmpty ((:|)))
 import qualified Data.List.NonEmpty as NE
 import Data.Text (Text)
-import Day01 (ContainerId (ContainerId), inputP, parsedInput, part1)
+import Day01 (ContainerId (ContainerId), inputP, parsedInput, part1, part2)
 import FileLoader (getTextFromFile)
 import NeatInterpolation (trimming)
 import Test.Hspec (Spec, describe, it, runIO, shouldBe)
@@ -49,6 +49,12 @@ spec = describe "Day 01" $ do
 
   it "part 1 solution on big input is 51261734" $
     part1 bigInput `shouldBe` Right 51261734
+
+  it "part 2 solution on small input is 193050" $
+    part2 smallInput `shouldBe` Right 193050
+
+  it "part 2 solution on big input is 317759715" $
+    part2 bigInput `shouldBe` Right 317759715
 
 smallInput :: Text
 smallInput =

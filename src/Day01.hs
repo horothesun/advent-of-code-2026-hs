@@ -30,12 +30,15 @@ parsedInput :: Text -> Either Text (NonEmpty ContainerId)
 parsedInput = mapLeft (T.pack . show) . runParser inputP ""
 
 part1 :: Text -> Either Text Int
-part1 t = parsedInput t >>= part1'
+part1 t = parsedInput t >>= multiplyTopThreeDistinct . L.reverse . distinctSorted
 
-part1' :: NonEmpty ContainerId -> Either Text Int
-part1' cs =
-  let sortedContainerIds =
-        NE.head <$> (L.reverse $ L.sortBy (\as bs -> compare (NE.length as) (NE.length bs)) (NE.group $ NE.sort cs))
-   in case sortedContainerIds of
-        ContainerId c1 : ContainerId c2 : ContainerId c3 : _ -> Right $ c1 * c2 * c3
-        _ -> Left "Not enough distinct container IDs"
+part2 :: Text -> Either Text Int
+part2 t = parsedInput t >>= multiplyTopThreeDistinct . distinctSorted
+
+multiplyTopThreeDistinct :: [ContainerId] -> Either Text Int
+multiplyTopThreeDistinct distinctSortedList = case distinctSortedList of
+  ContainerId c1 : ContainerId c2 : ContainerId c3 : _ -> Right $ c1 * c2 * c3
+  _ -> Left "Not enough distinct container IDs"
+
+distinctSorted :: (Ord a) => NonEmpty a -> [a]
+distinctSorted as = NE.head <$> L.sortBy (\xs ys -> compare (NE.length xs) (NE.length ys)) (NE.group $ NE.sort as)
