@@ -77,8 +77,10 @@ parsedInput = mapLeft (T.pack . show) . runParser programP ""
 part1 :: Text -> Either Text Int
 part1 = fmap part1' . parsedInput
 
+start :: Waypoint
+start = Red
+
 part1' :: Program -> Int
 part1' (Program ws) = sum $ (uncurry distanceFromTo) <$> fromTos
  where
-  ws' = NE.toList ws
-  fromTos = zip (Red : ws') ws'
+  fromTos = NE.zip (NE.cons start ws) ws
