@@ -9,12 +9,25 @@ cat <<EOT >> "src/Day${AOC_DAY}.hs"
 
 module Day${AOC_DAY} where
 
+import Data.Either.Combinators (mapLeft)
 import Data.Text (Text)
 import qualified Data.Text as T
-import qualified Data.Text.Read as TR
+import Data.Void (Void)
+import Text.Megaparsec (Parsec, runParser)
+import Text.Megaparsec.Char (string)
 
-day${AOC_DAY} :: Text
-day${AOC_DAY} = "Day ${AOC_DAY}"
+type Parser = Parsec Void Text
+
+newtype Input = Input Text deriving (Eq, Show)
+
+inputP :: Parser Input
+inputP = Input <$> string "some text"
+
+parsedInput :: Text -> Either Text Input
+parsedInput = mapLeft (T.pack . show) . runParser inputP ""
+
+part1 :: Text -> Either Text Int
+part1 t = const 42 <$> parsedInput t
 EOT
 
 touch "test/day${AOC_DAY}_input.txt"
@@ -24,32 +37,29 @@ cat <<EOT >> "test/Day${AOC_DAY}Spec.hs"
 
 module Day${AOC_DAY}Spec where
 
+import Data.Either (isLeft)
 import Data.Text (Text)
-import qualified Data.Text as T
-import Day${AOC_DAY} (day${AOC_DAY})
-import FileLoader (getLinesFromFile)
+import Day${AOC_DAY} (Input (Input), parsedInput, part1)
+import FileLoader (getTextFromFile)
 import NeatInterpolation (trimming)
 import Test.Hspec (Spec, describe, it, runIO, shouldBe)
 
 spec :: Spec
 spec = describe "Day ${AOC_DAY}" $ do
-  bigInput <- runIO $ getLinesFromFile "test/day${AOC_DAY}_input.txt"
+  bigInput <- runIO $ getTextFromFile "test/day${AOC_DAY}_input.txt"
 
-  it "load big input from file" $
-    length bigInput \`shouldBe\` 1
+  it "big input parses incorrectly" $
+    isLeft (parsedInput bigInput) \`shouldBe\` True
 
-  it "day${AOC_DAY} returns 'Day ${AOC_DAY}'" $
-    day${AOC_DAY} \`shouldBe\` "Day ${AOC_DAY}"
+  it "small input parses correctly" $
+    parsedInput smallInput \`shouldBe\` Right (Input "some text")
 
-smallInput :: [Text]
+  it "part 1 solution on small input is 42" $
+    part1 smallInput \`shouldBe\` Right 42
+
+smallInput :: Text
 smallInput =
-  T.splitOn
-    "\\n"
-    [trimming|
-      1000
-      2000
-      3000
-
-      4000
-      |]
+  [trimming|
+    some text
+    |]
 EOT
