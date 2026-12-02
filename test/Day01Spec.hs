@@ -5,7 +5,7 @@ module Day01Spec where
 import Data.List.NonEmpty (NonEmpty ((:|)))
 import qualified Data.List.NonEmpty as NE
 import Data.Text (Text)
-import Day01 (ContainerId (ContainerId), inputP, parsedInput, part1, part2)
+import Day01 (ContainerId (ContainerId), parsedInput, part1, part2)
 import FileLoader (getTextFromFile)
 import NeatInterpolation (trimming)
 import Test.Hspec (Spec, describe, it, runIO, shouldBe)
