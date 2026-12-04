@@ -3,22 +3,26 @@
 module Day02 where
 
 import Control.Applicative (Alternative ((<|>)))
-import qualified Control.Monad.Combinators.NonEmpty as CNE
 import Data.Either.Combinators (mapLeft)
-import Data.List.NonEmpty (NonEmpty)
+import Data.List (unfoldr)
+import Data.List.NonEmpty (NonEmpty ((:|)))
 import qualified Data.List.NonEmpty as NE
+import Data.Map (Map)
+import qualified Data.Map as M
+import Data.Maybe (mapMaybe)
 import Data.Text (Text)
 import qualified Data.Text as T
 import Data.Void (Void)
-import Text.Megaparsec (Parsec, runParser)
+import Safe (headMay)
+import Text.Megaparsec (Parsec, many, runParser)
 import Text.Megaparsec.Char (char)
 
 type Parser = Parsec Void Text
 
 data Waypoint = Red | Orange | Yellow | Green | Blue | Violet
-  deriving (Eq, Show, Enum, Bounded)
+  deriving (Eq, Show, Ord, Enum, Bounded)
 
-newtype Program = Program (NonEmpty Waypoint)
+newtype Program = Program [Waypoint]
   deriving (Eq, Show)
 
 waypointP :: Parser Waypoint
@@ -31,7 +35,7 @@ waypointP =
     <|> Violet <$ char 'v'
 
 programP :: Parser Program
-programP = Program <$> CNE.some waypointP
+programP = Program <$> many waypointP
 
 distanceFromTo :: Waypoint -> Waypoint -> Int
 distanceFromTo Red Red = 6
@@ -74,13 +78,53 @@ distanceFromTo Violet Violet = 6
 parsedInput :: Text -> Either Text Program
 parsedInput = mapLeft (T.pack . show) . runParser programP ""
 
-part1 :: Text -> Either Text Int
-part1 = fmap part1' . parsedInput
-
 start :: Waypoint
 start = Red
+
+part1 :: Text -> Either Text Int
+part1 = fmap part1' . parsedInput
 
 part1' :: Program -> Int
 part1' (Program ws) = sum $ (uncurry distanceFromTo) <$> fromTos
  where
-  fromTos = NE.zip (NE.cons start ws) ws
+  fromTos = zip (start : ws) ws
+
+type ProgramStats = Map Waypoint Int
+
+mkProgramStats :: Program -> ProgramStats
+mkProgramStats (Program ws) =
+  M.fromList
+    $ filter (\(_, c) -> c > 0)
+    $ (\w -> (w, count w))
+      <$> [Red, Orange, Yellow, Green, Blue, Violet]
+ where
+  count w = length $ filter ((==) w) ws
+
+furthestFrom :: Waypoint -> NonEmpty Waypoint
+furthestFrom Red = Red :| [Violet, Blue, Green, Yellow, Orange]
+furthestFrom Orange = Orange :| [Red, Violet, Blue, Green, Yellow]
+furthestFrom Yellow = Yellow :| [Orange, Red, Violet, Blue, Green]
+furthestFrom Green = Green :| [Yellow, Orange, Red, Violet, Blue]
+furthestFrom Blue = Blue :| [Green, Yellow, Orange, Red, Violet]
+furthestFrom Violet = Violet :| [Blue, Green, Yellow, Orange, Red]
+
+rearrangeProgram :: Program -> Program
+rearrangeProgram p = Program ws
+ where
+  wcs =
+    unfoldr
+      ( \(from, stats) ->
+          let (nextBestAndCount, newStats) = step from stats
+           in (\(nextBest, count) -> ((nextBest, count), (nextBest, newStats))) <$> nextBestAndCount
+      )
+      (start, mkProgramStats p)
+  ws = wcs >>= \(w, c) -> w : replicate (c - 1) w
+
+step :: Waypoint -> ProgramStats -> (Maybe (Waypoint, Int), ProgramStats)
+step from stats = (nextBestAndCount, newProgramStats)
+ where
+  nextBestAndCount = headMay $ mapMaybe (\w -> (\c -> (w, c)) <$> M.lookup w stats) $ NE.toList $ furthestFrom from
+  newProgramStats = maybe stats (\(w, _) -> M.delete w stats) nextBestAndCount
+
+part2 :: Text -> Either Text Int
+part2 = fmap (part1' . rearrangeProgram) . parsedInput
