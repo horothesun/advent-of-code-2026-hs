@@ -96,8 +96,9 @@ mkProgramStats (Program ws) =
   M.fromList
     $ filter (\(_, c) -> c > 0)
     $ (\w -> (w, count w))
-      <$> [Red, Orange, Yellow, Green, Blue, Violet]
+      <$> [minBound .. maxBound]
  where
+  count :: Waypoint -> Int
   count w = length $ filter ((==) w) ws
 
 furthestFrom :: Waypoint -> NonEmpty Waypoint
