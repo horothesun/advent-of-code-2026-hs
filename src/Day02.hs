@@ -92,11 +92,7 @@ part1' (Program ws) = sum $ (uncurry distanceFromTo) <$> fromTos
 type ProgramStats = Map Waypoint Int
 
 mkProgramStats :: Program -> ProgramStats
-mkProgramStats (Program ws) =
-  M.fromList
-    $ filter (\(_, c) -> c > 0)
-    $ (\w -> (w, count w))
-      <$> [minBound .. maxBound]
+mkProgramStats (Program ws) = M.fromList $ filter (\(_, c) -> c > 0) $ (\w -> (w, count w)) <$> [minBound .. maxBound]
  where
   count :: Waypoint -> Int
   count w = length $ filter ((==) w) ws
