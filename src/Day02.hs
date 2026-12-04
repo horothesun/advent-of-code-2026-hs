@@ -5,8 +5,6 @@ module Day02 where
 import Control.Applicative (Alternative ((<|>)))
 import Data.Either.Combinators (mapLeft)
 import Data.List (unfoldr)
-import Data.List.NonEmpty (NonEmpty ((:|)))
-import qualified Data.List.NonEmpty as NE
 import Data.Map (Map)
 import qualified Data.Map as M
 import Data.Maybe (mapMaybe)
@@ -97,13 +95,13 @@ mkProgramStats (Program ws) = M.fromList $ filter (\(_, c) -> c > 0) $ (\w -> (w
   count :: Waypoint -> Int
   count w = length $ filter ((==) w) ws
 
-furthestFrom :: Waypoint -> NonEmpty Waypoint
-furthestFrom Red = Red :| [Violet, Blue, Green, Yellow, Orange]
-furthestFrom Orange = Orange :| [Red, Violet, Blue, Green, Yellow]
-furthestFrom Yellow = Yellow :| [Orange, Red, Violet, Blue, Green]
-furthestFrom Green = Green :| [Yellow, Orange, Red, Violet, Blue]
-furthestFrom Blue = Blue :| [Green, Yellow, Orange, Red, Violet]
-furthestFrom Violet = Violet :| [Blue, Green, Yellow, Orange, Red]
+furthestFrom :: Waypoint -> [Waypoint]
+furthestFrom Red = [Red, Violet, Blue, Green, Yellow, Orange]
+furthestFrom Orange = [Orange, Red, Violet, Blue, Green, Yellow]
+furthestFrom Yellow = [Yellow, Orange, Red, Violet, Blue, Green]
+furthestFrom Green = [Green, Yellow, Orange, Red, Violet, Blue]
+furthestFrom Blue = [Blue, Green, Yellow, Orange, Red, Violet]
+furthestFrom Violet = [Violet, Blue, Green, Yellow, Orange, Red]
 
 rearrangeProgram :: Program -> Program
 rearrangeProgram p = Program ws
@@ -120,7 +118,7 @@ rearrangeProgram p = Program ws
 step :: Waypoint -> ProgramStats -> (Maybe (Waypoint, Int), ProgramStats)
 step from stats = (nextBestAndCount, newProgramStats)
  where
-  nextBestAndCount = headMay $ mapMaybe (\w -> (\c -> (w, c)) <$> M.lookup w stats) $ NE.toList $ furthestFrom from
+  nextBestAndCount = headMay $ mapMaybe (\w -> (\c -> (w, c)) <$> M.lookup w stats) $ furthestFrom from
   newProgramStats = maybe stats (\(w, _) -> M.delete w stats) nextBestAndCount
 
 part2 :: Text -> Either Text Int
