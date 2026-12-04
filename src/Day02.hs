@@ -113,7 +113,7 @@ rearrangeProgram p = Program ws
            in (\(nextBest, count) -> ((nextBest, count), (nextBest, newStats))) <$> nextBestAndCount
       )
       (start, mkProgramStats p)
-  ws = wcs >>= \(w, c) -> w : replicate (c - 1) w
+  ws = wcs >>= uncurry (flip replicate)
 
 step :: Waypoint -> ProgramStats -> (Maybe (Waypoint, Int), ProgramStats)
 step from stats = (nextBestAndCount, newProgramStats)
