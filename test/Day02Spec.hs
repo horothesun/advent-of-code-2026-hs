@@ -2,9 +2,23 @@ module Day02Spec where
 
 import Data.Either (isRight)
 import qualified Data.Map as M
-import Day02 (Program (..), Waypoint (..), mkProgramStats, parsedInput, part1, part2, rearrangeProgram)
+import qualified Data.Set as S
+import Day02 (
+  Program (..),
+  Waypoint (..),
+  allWaypoints,
+  furthestFrom,
+  mkProgramStats,
+  parsedInput,
+  part1,
+  part2,
+  rearrange,
+ )
 import FileLoader (getTextFromFile)
 import Test.Hspec (Spec, describe, it, runIO, shouldBe)
+import Test.Hspec.QuickCheck (prop)
+import Test.QuickCheck (Arbitrary, arbitraryBoundedEnum)
+import Test.QuickCheck.Arbitrary (Arbitrary (arbitrary))
 
 spec :: Spec
 spec = describe "Day 02" $ do
@@ -43,12 +57,18 @@ spec = describe "Day 02" $ do
     mkProgramStats (Program [Violet, Violet, Violet, Violet, Violet, Violet])
       `shouldBe` M.fromList [(Violet, 6)]
 
+  prop "furthestFrom returns always all possible waypoints" $
+    \w -> S.fromList (furthestFrom w) `shouldBe` S.fromList allWaypoints
+
+  prop "rearranging is size-preserving" $
+    \p -> programLength (rearrange p) `shouldBe` programLength p
+
   it "rearranged rybryb is rrbbyy" $
-    rearrangeProgram (Program [Red, Yellow, Blue, Red, Yellow, Blue])
+    rearrange (Program [Red, Yellow, Blue, Red, Yellow, Blue])
       `shouldBe` Program [Red, Red, Blue, Blue, Yellow, Yellow]
 
   it "rearranged vrvbvg is rvvvbg" $
-    rearrangeProgram (Program [Violet, Red, Violet, Blue, Violet, Green])
+    rearrange (Program [Violet, Red, Violet, Blue, Violet, Green])
       `shouldBe` Program [Red, Violet, Violet, Violet, Blue, Green]
 
   it "part 2 solution on rybryb input is 32" $
@@ -65,3 +85,12 @@ spec = describe "Day 02" $ do
 
   it "part 2 solution on big input is 6433" $
     part2 bigInput `shouldBe` Right 6433
+
+instance Arbitrary Waypoint where
+  arbitrary = arbitraryBoundedEnum
+
+instance Arbitrary Program where
+  arbitrary = Program <$> arbitrary
+
+programLength :: Program -> Int
+programLength (Program ws) = length ws

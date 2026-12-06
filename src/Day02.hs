@@ -1,4 +1,5 @@
 {-# LANGUAGE DerivingVia #-}
+{-# LANGUAGE LambdaCase #-}
 
 module Day02 where
 
@@ -22,6 +23,9 @@ data Waypoint = Red | Orange | Yellow | Green | Blue | Violet
 
 newtype Program = Program [Waypoint]
   deriving (Eq, Show)
+
+allWaypoints :: [Waypoint]
+allWaypoints = [minBound .. maxBound]
 
 waypointP :: Parser Waypoint
 waypointP =
@@ -90,7 +94,7 @@ part1' (Program ws) = sum $ (uncurry distanceFromTo) <$> fromTos
 type ProgramStats = Map Waypoint Int
 
 mkProgramStats :: Program -> ProgramStats
-mkProgramStats (Program ws) = M.fromList $ filter (\(_, c) -> c > 0) $ (\w -> (w, count w)) <$> [minBound .. maxBound]
+mkProgramStats (Program ws) = M.fromList $ filter (\(_, c) -> c > 0) $ (\w -> (w, count w)) <$> allWaypoints
  where
   count :: Waypoint -> Int
   count w = length $ filter ((==) w) ws
@@ -103,14 +107,14 @@ furthestFrom Green = [Green, Yellow, Orange, Red, Violet, Blue]
 furthestFrom Blue = [Blue, Green, Yellow, Orange, Red, Violet]
 furthestFrom Violet = [Violet, Blue, Green, Yellow, Orange, Red]
 
-rearrangeProgram :: Program -> Program
-rearrangeProgram p = Program ws
+rearrange :: Program -> Program
+rearrange p = Program ws
  where
   wcs =
     unfoldr
       ( \(from, stats) ->
           let (nextBestAndCount, newStats) = step from stats
-           in (\(nextBest, count) -> ((nextBest, count), (nextBest, newStats))) <$> nextBestAndCount
+           in (\case nbc@(nextBest, _) -> (nbc, (nextBest, newStats))) <$> nextBestAndCount
       )
       (start, mkProgramStats p)
   ws = wcs >>= uncurry (flip replicate)
@@ -122,4 +126,4 @@ step from stats = (nextBestAndCount, newProgramStats)
   newProgramStats = maybe stats (\(w, _) -> M.delete w stats) nextBestAndCount
 
 part2 :: Text -> Either Text Int
-part2 = fmap (part1' . rearrangeProgram) . parsedInput
+part2 = fmap (part1' . rearrange) . parsedInput
