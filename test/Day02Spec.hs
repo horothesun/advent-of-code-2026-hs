@@ -1,3 +1,5 @@
+{-# OPTIONS_GHC -Wno-orphans #-}
+
 module Day02Spec where
 
 import Data.Either (isRight)
@@ -57,7 +59,7 @@ spec = describe "Day 02" $ do
     mkProgramStats (Program [Violet, Violet, Violet, Violet, Violet, Violet])
       `shouldBe` M.fromList [(Violet, 6)]
 
-  prop "furthestFrom returns always all possible waypoints" $
+  prop "furthestFrom always returns all possible waypoints" $
     \w -> S.fromList (furthestFrom w) `shouldBe` S.fromList allWaypoints
 
   prop "rearranging is size-preserving" $
